@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Miembros del Proyecto{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{% url 'project_list' %}">Proyectos</a>
+            <span>/</span>
+            <a href="{% url 'project_detail' project.id %}">{{ project.name }}</a>
+            <span>/</span>
+        </div>
+        <h1 class="page-title">Miembros del Proyecto</h1>
+        <p class="page-subtitle">Agrega usuarios a este proyecto para que puedan ser asignados a tareas</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-users"></i> Miembros Actuales</h3>
+        </div>
+        
+        <div style="background: var(--gray-100); padding: 16px; border-radius: var(--radius); margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+            <div class="avatar" style="width: 48px; height: 48px; font-size: 18px;">{{ project.owner.username|make_list|first|upper }}</div>
+            <div>
+                <div style="font-weight: 700; font-size: 16px;">{{ project.owner.username }}</div>
+                <div style="color: var(--primary); font-size: 13px; font-weight: 600;">Propietario</div>
+            </div>
+        </div>
+        
+        {% if project.members.all %}
+        {% for member in project.members.all %}
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px; background: var(--gray-50); border-radius: var(--radius); margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="avatar">{{ member.username|make_list|first|upper }}</div>
+                <div>
+                    <div style="font-weight: 600; font-size: 14px;">{{ member.username }}</div>
+                    <div style="color: var(--gray-500); font-size: 12px;">{{ member.email }}</div>
+                </div>
+            </div>
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="user_id" value="{{ member.id }}">
+                <input type="hidden" name="action" value="remove">
+                <button type="submit" class="btn btn-sm btn-danger" style="padding: 8px 14px;" onclick="return confirm('¿Eliminar este miembro del proyecto? Las tareas asignadas serán desasignadas.')">
+                    <i class="fas fa-user-minus"></i>
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state" style="padding: 40px 20px;">
+            <i class="fas fa-user-plus" style="font-size: 48px;"></i>
+            <h3>No hay miembros agregados</h3>
+            <p>Agrega usuarios de la lista de la derecha</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-user-plus"></i> Agregar Miembros</h3>
+        </div>
+        
+        {% if all_users %}
+        <div style="max-height: 400px; overflow-y: auto;">
+            {% for user in all_users %}
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--gray-100);">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="avatar" style="width: 36px; height: 36px; font-size: 13px;">{{ user.username|make_list|first|upper }}</div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px;">{{ user.username }}</div>
+                        <div style="color: var(--gray-500); font-size: 12px;">{{ user.email|default:"Sin email" }}</div>
+                    </div>
+                </div>
+                <form method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    <input type="hidden" name="action" value="add">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Agregar
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 40px 20px;">
+            <i class="fas fa-users-slash" style="font-size: 48px;"></i>
+            <h3>No hay usuarios disponibles</h3>
+            <p>Todos los usuarios ya están en el proyecto o no hay más usuarios registrados</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="margin-top: 24px;">
+    <a href="{% url 'project_detail' project.id %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver al Proyecto
+    </a>
+</div>
+{% endblock %}

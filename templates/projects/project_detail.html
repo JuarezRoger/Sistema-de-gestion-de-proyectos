@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} - Sistema de Gestión{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{% url 'project_list' %}">Proyectos</a>
+            <span>/</span>
+            <span>{{ project.name }}</span>
+        </div>
+        <h1 class="page-title">{{ project.name }}</h1>
+    </div>
+    <div style="display: flex; gap: 12px;">
+        <a href="{% url 'project_members' project.id %}" class="btn btn-secondary">
+            <i class="fas fa-users"></i> Miembros
+        </a>
+        <a href="{% url 'project_edit' project.id %}" class="btn btn-secondary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <span class="badge" style="background: rgba(255,255,255,0.2); color: white;">{{ project.get_status_display }}</span>
+            {% if project.deadline %}
+            <p style="margin-top: 12px; opacity: 0.9;">
+                <i class="far fa-calendar-alt"></i> Deadline: {{ project.deadline|date:"d/m/Y" }}
+            </p>
+            {% endif %}
+        </div>
+        <div style="text-align: right;">
+            <p style="font-size: 14px; opacity: 0.8;">Progreso</p>
+            <p style="font-size: 36px; font-weight: 800;">{{ progress }}%</p>
+        </div>
+    </div>
+    <div class="progress-bar" style="margin-top: 16px; background: rgba(255,255,255,0.2);">
+        <div class="progress" style="width: {{ progress }}%; background: white;"></div>
+    </div>
+    <p style="margin-top: 12px; font-size: 14px; opacity: 0.8;">{{ completed_tasks }} de {{ total_tasks }} tareas completadas</p>
+</div>
+
+<div class="tabs">
+    <a href="#" class="tab active" onclick="showTab('tasks', event)">
+        <i class="fas fa-tasks"></i> Tareas ({{ tasks.count }})
+    </a>
+    <a href="#" class="tab" onclick="showTab('documents', event)">
+        <i class="fas fa-folder"></i> Archivero ({{ documents.count }})
+    </a>
+</div>
+
+<div id="tasks-tab">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Lista de Tareas</h3>
+            <a href="{% url 'task_create' project.id %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Nueva Tarea
+            </a>
+        </div>
+        
+        {% if tasks %}
+        <div style="display: flex; flex-direction: column;">
+            {% for task in tasks %}
+            <div class="task-item" style="animation: fadeInUp 0.4s ease backwards; animation-delay: {{ forloop.counter0|floatformat:'0.1'|add:'0' }}s;">
+                <form action="{% url 'task_toggle' task.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-check {% if task.status == 'done' %}done{% endif %}" title="{% if task.status == 'done' %}Marcar como pendiente{% else %}Marcar como completada{% endif %}">
+                        {% if task.status == 'done' %}<i class="fas fa-check"></i>{% endif %}
+                    </button>
+                </form>
+                <div class="task-content">
+                    <a href="{% url 'task_detail' task.id %}" class="task-title {% if task.status == 'done' %}completed{% endif %}" style="color: var(--primary); text-decoration: none; font-weight: 600;">{{ task.title }}</a>
+                    <div class="task-meta">
+                        <span class="badge badge-status-{{ task.status }}" style="font-size: 10px;">{{ task.get_status_display }}</span>
+                        <span class="badge badge-priority-{{ task.priority }}" style="font-size: 10px;">{{ task.get_priority_display }}</span>
+                        {% if task.assigned_to %}
+                        <span><i class="fas fa-user"></i> {{ task.assigned_to.username }}</span>
+                        {% endif %}
+                        {% if task.due_date %}
+                        <span><i class="far fa-calendar"></i> {{ task.due_date|date:"d/m" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                    <a href="{% url 'task_edit' task.id %}" class="btn btn-icon btn-secondary" title="Editar">
+                        <i class="fas fa-edit" style="font-size: 12px;"></i>
+                    </a>
+                    <form action="{% url 'task_delete' task.id %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-icon btn-danger" onclick="return confirm('¿Eliminar esta tarea?')" title="Eliminar">
+                            <i class="fas fa-trash" style="font-size: 12px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No hay tareas</h3>
+            <p>Crea la primera tarea para este proyecto</p>
+            <a href="{% url 'task_create' project.id %}" class="btn btn-primary">Crear Tarea</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="documents-tab" style="display: none;">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-folder-open"></i> Archivero - Documentos</h3>
+            <a href="{% url 'document_create' project.id %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-upload"></i> Subir Archivo
+            </a>
+        </div>
+        {% if documents %}
+        <div style="display: grid; gap: 14px;">
+            {% for doc in documents %}
+            <div class="file-card" style="animation: fadeInUp 0.4s ease backwards; animation-delay: {{ forloop.counter0|floatformat:'0.1'|add:'0' }}s;">
+                <div class="file-icon {{ doc.file_type }}">{{ doc.file_extension }}</div>
+                <div class="file-info">
+                    <h4>{{ doc.title }}</h4>
+                    <p>{{ doc.file.name|slice:"12:" }} • {{ doc.file_size|filesizeformat }} • {{ doc.created_at|date:"d/m/Y H:i" }}</p>
+                </div>
+                <div class="file-actions">
+                    <a href="{% url 'document_download' doc.id %}" class="btn btn-sm btn-primary" title="Descargar">
+                        <i class="fas fa-download"></i>
+                    </a>
+                    <a href="{% url 'document_delete' doc.id %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este documento?')" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h3>No hay documentos</h3>
+            <p>Sube documentos, imágenes, PDFs, hojas de cálculo y más</p>
+            <a href="{% url 'document_create' project.id %}" class="btn btn-primary">Subir Archivo</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function showTab(tabName, event) {
+    event.preventDefault();
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tasks-tab').style.display = tabName === 'tasks' ? 'block' : 'none';
+    document.getElementById('documents-tab').style.display = tabName === 'documents' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

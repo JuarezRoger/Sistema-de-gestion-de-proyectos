@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }} - Sistema de Gestión{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{% url 'project_detail' task.project.id %}" style="color: var(--gray-500); text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 4px; margin-bottom: 8px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M15 19l-7-7 7-7"/></svg>
+            Volver al proyecto
+        </a>
+        <h1 class="page-title">{{ task.title }}</h1>
+    </div>
+    <div style="display: flex; gap: 12px;">
+        <a href="{% url 'task_edit' task.id %}" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Editar
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+            <span class="badge badge-status-{{ task.status }}">{{ task.get_status_display }}</span>
+            <span class="badge badge-priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        </div>
+        
+        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Descripción</h3>
+        <p style="color: var(--gray-700); line-height: 1.6;">{{ task.description|default:"Sin descripción" }}</p>
+        
+        <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--gray-200);">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Detalles</h3>
+            <div style="display: grid; gap: 12px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray-500);">Proyecto</span>
+                    <a href="{% url 'project_detail' task.project.id %}" style="color: var(--primary); font-weight: 500;">{{ task.project.name }}</a>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray-500);">Asignado a</span>
+                    {% if task.assigned_to %}
+                    <span style="font-weight: 500;">{{ task.assigned_to.username }}</span>
+                    {% else %}
+                    <span style="color: var(--gray-500);">Sin asignar</span>
+                    {% endif %}
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray-500);">Fecha de creación</span>
+                    <span>{{ task.created_at|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray-500);">Fecha límite</span>
+                    <span>{{ task.due_date|date:"d/m/Y"|default:"Sin fecha" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div>
+        <div class="card">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16;">Acciones Rápidas</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <a href="{% url 'task_assign' task.id %}" class="btn btn-secondary" style="justify-content: flex-start;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg>
+                    Asignar Usuario
+                </a>
+                <form action="{% url 'task_delete' task.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" style="width: 100%; justify-content: flex-start;" onclick="return confirm('¿Eliminar esta tarea?')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Eliminar Tarea
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

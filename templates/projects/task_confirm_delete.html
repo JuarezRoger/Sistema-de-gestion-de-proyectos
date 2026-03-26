@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Tarea{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Eliminar Tarea</h1>
+</div>
+
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <div style="text-align: center; padding: 20px 0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="64" height="64" style="color: var(--danger); margin-bottom: 20px;"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <h2 style="margin-bottom: 12px;">¿Estás seguro?</h2>
+        <p style="color: var(--gray-500); margin-bottom: 24px;">Estás a punto de eliminar la tarea "{{ task.title }}". Esta acción no se puede deshacer.</p>
+        <form method="post" style="display: flex; gap: 12px; justify-content: center;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'task_detail' task.id %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

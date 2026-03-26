@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Todas las Tareas - Sistema de Gestión{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Todas las Tareas</h1>
+</div>
+
+<div class="card">
+    {% if tasks %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tarea</th>
+                    <th>Proyecto</th>
+                    <th>Asignado</th>
+                    <th>Estado</th>
+                    <th>Prioridad</th>
+                    <th>Fecha límite</th>
+                    <th style="width: 80px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>
+                        <a href="{% url 'task_detail' task.id %}" style="color: var(--primary); text-decoration: none; font-weight: 500;">{{ task.title }}</a>
+                    </td>
+                    <td>
+                        <a href="{% url 'project_detail' task.project.id %}" style="color: var(--gray-700); text-decoration: none;">{{ task.project.name }}</a>
+                    </td>
+                    <td>
+                        {% if task.assigned_to %}
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="avatar">{{ task.assigned_to.username|upper|slice:":2" }}</div>
+                            <span>{{ task.assigned_to.username }}</span>
+                        </div>
+                        {% else %}
+                        <span style="color: var(--gray-500);">Sin asignar</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge badge-status-{{ task.status }}">{{ task.get_status_display }}</span></td>
+                    <td><span class="badge badge-priority-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+                    <td>{{ task.due_date|date:"d/m/Y"|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'task_edit' task.id %}" class="btn btn-sm btn-secondary">Editar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <h3>No hay tareas</h3>
+        <p>Las tareas se crean desde los proyectos</p>
+        <a href="{% url 'project_list' %}" class="btn btn-primary">Ver Proyectos</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

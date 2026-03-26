@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Proyecto{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ action }} Proyecto</h1>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">Nombre del Proyecto</label>
+            <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" placeholder="Nombre del proyecto" required>
+            {% if form.name.errors %}
+            <p style="color: var(--danger); font-size: 13px; margin-top: 4px;">{{ form.name.errors }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Descripción</label>
+            <textarea name="description" class="form-control" rows="4" placeholder="Describe el proyecto">{{ form.description.value|default:'' }}</textarea>
+            {% if form.description.errors %}
+            <p style="color: var(--danger); font-size: 13px; margin-top: 4px;">{{ form.description.errors }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label">Estado</label>
+                <select name="status" class="form-control">
+                    <option value="planning" {% if form.status.value == 'planning' %}selected{% endif %}>Planning</option>
+                    <option value="in_progress" {% if form.status.value == 'in_progress' %}selected{% endif %}>En Progreso</option>
+                    <option value="completed" {% if form.status.value == 'completed' %}selected{% endif %}>Completado</option>
+                    <option value="on_hold" {% if form.status.value == 'on_hold' %}selected{% endif %}>En Espera</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Fecha límite</label>
+                <input type="date" name="deadline" class="form-control" value="{{ form.deadline.value|default:'' }}">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Equipo (opcional)</label>
+            <select name="team" class="form-control">
+                <option value="">Sin equipo</option>
+            </select>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar Proyecto</button>
+            <a href="{% url 'project_list' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
