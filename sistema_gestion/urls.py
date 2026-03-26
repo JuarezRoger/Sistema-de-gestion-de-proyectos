@@ -29,6 +29,7 @@ urlpatterns = [
     path('documents/<int:document_id>/delete/', views.document_delete, name='document_delete'),
     path('tasks/', views.all_tasks, name='all_tasks'),
     path('reports/', views.reports, name='reports'),
+    path('ai-agent/', views.ai_agent, name='ai_agent'),
 ]
 
 if settings.DEBUG:

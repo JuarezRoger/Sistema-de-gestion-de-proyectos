@@ -2,7 +2,9 @@
 ASGI config for sistema_gestion project.
 """
 
-import os
+import dotenv, os
+
+dotenv.load_dotenv()
 
 from django.core.asgi import get_asgi_application
 from channels.routing import ProtocolTypeRouter, URLRouter

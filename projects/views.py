@@ -7,6 +7,40 @@ import os
 from .models import Project, Task, Team, Document
 from .forms import ProjectForm, TaskForm, DocumentForm
 
+import openai
+import os
+
+@login_required
+# Vista para la página del agente IA
+def ai_agent(request):
+    response_text = ""
+    if request.method == "POST":
+        question = request.POST.get("question")
+        if question:
+            # Construir prompt incluyendo resúmenes simples de proyectos y tareas
+            projects = Project.objects.filter(owner=request.user)
+            tasks = Task.objects.filter(project__owner=request.user)
+            project_summary = ", ".join([p.name for p in projects]) or "sin proyectos"
+            task_summary = ", ".join([t.title for t in tasks]) or "sin tareas"
+            prompt = (
+                f"Eres un asistente inteligente que ayuda con los proyectos y tareas. "
+                f"El usuario tiene estos proyectos: {project_summary}. "
+                f"Y estas tareas: {task_summary}. "
+                f"Responde la pregunta: {question}"
+            )
+            openai.api_key = os.getenv('OPENAI_API_KEY')
+            try:
+                completion = openai.ChatCompletion.create(
+                    model="gpt-4",
+                    messages=[{"role": "user", "content": prompt}],
+                    max_tokens=512,
+                    temperature=0.7
+                )
+                response_text = completion.choices[0].message.content
+            except Exception as e:
+                response_text = f"Error consultando la API de OpenAI: {str(e)}"
+    return render(request, "ai_agent.html", {"response": response_text})
+
 
 @login_required
 def project_list(request):

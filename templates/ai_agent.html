@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Agente IA - Sistema de Gestión{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 class="page-title">Asistente IA para Proyectos y Tareas</h1>
+  <p class="page-subtitle">Haz preguntas sobre tus proyectos y tareas asignadas. El agente IA te ayudará.</p>
+
+  <form method="post" class="ai-form">
+    {% csrf_token %}
+    <textarea name="question" rows="4" class="form-control" placeholder="Escribe tu pregunta aquí..." required></textarea>
+    <button type="submit" class="btn btn-primary mt-3">Preguntar a IA</button>
+  </form>
+
+  {% if response %}
+  <div class="ai-response card mt-4">
+    <h2>Respuesta de IA:</h2>
+    <p>{{ response }}</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.ai-form textarea.form-control {
+  font-size: 1.1rem;
+  padding: 12px;
+  border-radius: 15px;
+  border: 1px solid var(--border-color);
+  transition: border-color 0.3s ease;
+}
+.ai-form textarea.form-control:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+.ai-response {
+  background-color: var(--bg-card);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  color: var(--text-main);
+}
+.ai-response h2 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: var(--primary);
+}
+</style>
+{% endblock %}
