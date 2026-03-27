@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h2>ReporterÃ­a de Proyectos</h2>
+
+<form id="filterForm" method="get" action="{% url 'reports' %}">
+    <label for="start_date">Fecha inicio:</label>
+    <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}">
+
+    <label for="end_date">Fecha fin:</label>
+    <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}">
+
+    <button type="submit">Filtrar</button>
+</form>
+
+<hr>
+
+<h3>Proyectos por Estado</h3>
+<canvas id="projectsStatusChart" width="400" height="200"></canvas>
+
+<h3>Tareas por Estado</h3>
+<canvas id="tasksStatusChart" width="400" height="200"></canvas>
+
+<button id="downloadPdf">Descargar PDF</button>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const projectStatusCounts = JSON.parse('{{ project_status_counts|safe|stringformat:"s"|escapejs }}');
+    const taskByStatus = JSON.parse('{{ task_by_status|safe|stringformat:"s"|escapejs }}');
+    
+    // Graficos con Chart.js
+    const ctxProjects = document.getElementById('projectsStatusChart').getContext('2d');
+    const projectsChart = new Chart(ctxProjects, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(projectStatusCounts),
+            datasets: [{
+                label: 'Cantidad de Proyectos',
+                data: Object.values(projectStatusCounts),
+                backgroundColor: ['#3e95cd', '#8e5ea2', '#3cba9f', '#e8c3b9'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: 'Cantidad de proyectos por estado'
+                }
+            }
+        }
+    });
+
+    const ctxTasks = document.getElementById('tasksStatusChart').getContext('2d');
+    const tasksChart = new Chart(ctxTasks, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(taskByStatus),
+            datasets: [{
+                label: 'Tareas',
+                data: Object.values(taskByStatus),
+                backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'DistribuciÃ³n de tareas por estado'
+                }
+            }
+        }
+    });
+
+    document.getElementById('downloadPdf').addEventListener('click', () => {
+        window.location.href = '{% url "download_report_pdf" %}?start_date=' + document.getElementById('start_date').value + '&end_date=' + document.getElementById('end_date').value;
+    });
+</script>
+
+{% endblock %}

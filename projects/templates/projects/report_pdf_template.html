@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Proyectos y Tareas</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        .bar-container { margin-bottom: 20px; }
+        .bar { height: 25px; background-color: #3e95cd; margin: 5px 0; color: white; text-align: center; padding-right: 5px; }
+        .todo { background-color: #ff6384; }
+        .in_progress { background-color: #36a2eb; }
+        .review { background-color: #ffce56; color: black; }
+        .done { background-color: #4bc0c0; }
+    </style>
+</head>
+<body>
+    <h1>Reporte de Proyectos y Tareas</h1>
+    {% if start_date or end_date %}
+    <p>Filtrado por fechas: {{ start_date|default:"" }} - {{ end_date|default:"" }}</p>
+    {% endif %}
+
+    <h2>Proyectos por Estado</h2>
+    {% for estado, cantidad in project_status_counts.items %}
+    <div class="bar-container">
+        <div class="bar" style="width: {{ cantidad|add:1|mul:20 }}px">{{ estado }}: {{ cantidad }}</div>
+    </div>
+    {% endfor %}
+
+    <h2>Tareas por Estado</h2>
+    {% for estado, cantidad in task_by_status.items %}
+    <div class="bar-container">
+        <div class="bar {{ estado|slugify }}" style="width: {{ cantidad|add:1|mul:20 }}px">{{ estado }}: {{ cantidad }}</div>
+    </div>
+    {% endfor %}
+
+</body>
+</html>
