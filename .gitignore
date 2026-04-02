@@ -1,1 +1,12 @@
 .env
+venv/
+env/
+%TEMP%venv/
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+media/
+*.egg-info/
+dist/
+build/
