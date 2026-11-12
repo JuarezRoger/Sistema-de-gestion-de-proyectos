@@ -1,12 +1,25 @@
-.env
+# Python
+__pycache__/
+*.py[cod]
 venv/
+.venv/
 env/
 %TEMP%venv/
-__pycache__/
-*.pyc
-*.pyo
+inventarioCho/
+
+# Django
 db.sqlite3
+db.sqlite3-journal
 media/
-*.egg-info/
-dist/
-build/
+staticfiles/
+*.log
+
+# Secretos
+.env
+cookies.txt
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

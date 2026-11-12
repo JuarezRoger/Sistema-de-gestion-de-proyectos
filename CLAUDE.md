@@ -40,13 +40,9 @@ python manage.py test projects
 - `templates/` — All templates live here (root-level `base.html`, `registration/`, and `projects/` subdirectory)
 - `media/` — User-uploaded files, organized as `media/documents/{project_id}/`
 
-### URL Routing (Incomplete)
+### URL Routing
 
-`sistema_gestion/urls.py` currently only defines two routes:
-- `reports/` → `projects_views.reports`
-- `reports/download_pdf/` → `projects_views.download_report_pdf`
-
-The dashboard, project CRUD, task management, and document routes are not yet wired up in the URL config, even though templates and forms for them exist.
+`sistema_gestion/urls.py` wires up login/logout, the dashboard, project CRUD, tasks (create/edit/assign/toggle), documents (upload/download/delete), members, reports and the AI agent page.
 
 ### Data Models (`projects/models.py`)
 
